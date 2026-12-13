@@ -1,0 +1,59 @@
+name: 버그 신고
+description: 웹툰 스튜디오가 기대와 다르게 동작할 때 알려 주세요
+title: "[버그] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        신고해 주셔서 고맙습니다.
+        **원고나 그림에 공개하면 안 되는 내용이 있으면 붙이지 말아 주세요.** 이 저장소의 이슈는 누구나 볼 수 있습니다. 필요하면 문제가 드러나는 부분만 따로 만든 간단한 예시로 바꿔 주세요.
+  - type: input
+    id: version
+    attributes:
+      label: 도구 버전
+      description: 화면의 도움말 창이나 `webtoon-studio --version`으로 볼 수 있습니다.
+      placeholder: 예) 0.19.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: 운영체제
+      options:
+        - 윈도우
+        - 맥
+        - 그 밖
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 한 일
+      description: 어떤 순서로 무엇을 했는지 적어 주세요.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대한 것
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 일어난 일
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: 오류 문구
+      description: 화면이나 터미널에 나온 문구를 그대로 붙여 주세요. 사용자 이름이나 폴더 경로가 들어 있으면 지우고 붙여 주세요.
+      render: text
+    validations:
+      required: false
