@@ -45,7 +45,7 @@ WebtoonStudio는 AI가 생성한 컷 이미지를 세로 스크롤 웹툰 원고
 | 운영체제 | `uname -s`가 `Darwin` | `$env:OS`가 `Windows_NT` |
 | CPU | `uname -m`이 `arm64` | `$env:PROCESSOR_ARCHITECTURE`가 `AMD64` |
 
-지원하는 조합은 Apple Silicon 맥(macOS 11 이상)과 x64 윈도우뿐입니다.
+지원하는 조합은 Apple Silicon 맥(macOS 26 이상)과 x64 윈도우뿐입니다.
 그 밖의 조합(인텔 맥, 윈도우 ARM, 리눅스)이면 멈추고 사용자에게 지원하지 않는다고 알립니다.
 
 ## 2. 받을 파일 정하기와 승인
