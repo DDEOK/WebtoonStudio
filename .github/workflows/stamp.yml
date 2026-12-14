@@ -1,0 +1,81 @@
+# 확인 도장 갱신: assets/pack.dat(운영 설정 암호문, 없으면 빈 값)에 오늘 날짜(UTC)를 붙여 비밀 열쇠로 서명한 assets/pack.sig를 올린다.
+# webtoon-studio(공개 열쇠가 든 버전)는 서명이 맞는 가장 최근 도장의 날짜 + 7일까지만 편집을 허용한다.
+# 이 워크플로가 7일 넘게 멈추면 모든 사용자의 편집이 막힌다. 실패 메일이나 도구의 「배포처의 확인 도장이 며칠째 갱신되지 않아」 띠를 보면 Actions 탭에서 「Run workflow」로 수동 실행한다(실패 메일은 GitHub 알림 설정에 따라 오지 않을 수 있다).
+# pack.sig 모양: 첫 줄이 서명한 원문 {"v":1,"stamp":"YYYY-MM-DD","pack":"<pack.dat의 base64>"}(끝 줄바꿈은 서명에 들지 않는다), 그다음 줄마다 RSA PKCS#1 v1.5 SHA-256 서명 하나(base64).
+# 비밀 값: WTS_STAMP_PRIVATE_KEY(필수, PEM 전체), WTS_STAMP_PRIVATE_KEY_NEXT(열쇠를 바꾸는 동안만, 있으면 서명을 한 줄 더 붙인다).
+name: 확인 도장 갱신
+
+on:
+  schedule:
+    - cron: "17 3 * * *"  # 매일 03:17 UTC(한국 12:17). 도장은 그날 0시 UTC라 시계가 몇 시간 늦은 기기도 막히지 않는다
+    - cron: "17 15 * * *"  # 같은 날 한 번 더(앞 실행이 실패했거나 밀렸을 때). 도장이 같으면 커밋하지 않는다
+  workflow_dispatch:  # 수동 실행
+  push:
+    branches: [main]
+    paths: [assets/pack.dat]  # 운영 설정을 바꾸면 바로 다시 서명한다(사용 중지가 하루 늦게 닿지 않게)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stamp
+  cancel-in-progress: false
+
+jobs:
+  stamp:
+    if: github.repository == 'DDEOK/WebtoonStudio'  # 포크에서는 돌지 않는다
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 도장 만들기와 서명
+        env:
+          WTS_STAMP_PRIVATE_KEY: ${{ secrets.WTS_STAMP_PRIVATE_KEY }}
+          WTS_STAMP_PRIVATE_KEY_NEXT: ${{ secrets.WTS_STAMP_PRIVATE_KEY_NEXT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WTS_STAMP_PRIVATE_KEY}" ]; then
+            echo "::error::저장소 비밀 값 WTS_STAMP_PRIVATE_KEY가 비어 있다. Settings > Secrets and variables > Actions에 비밀 열쇠 PEM 전체를 넣는다."
+            exit 1
+          fi
+          umask 077
+          work="${RUNNER_TEMP}/stamp"
+          rm -rf "$work"
+          mkdir -p "$work"
+          trap 'rm -rf "$work"' EXIT
+          stamp="$(date -u +%Y-%m-%d)"
+          pack=""
+          if [ -f assets/pack.dat ]; then pack="$(openssl base64 -A -in assets/pack.dat)"; fi
+          printf '{"v":1,"stamp":"%s","pack":"%s"}' "$stamp" "$pack" > "$work/body"
+          cat "$work/body" > "$work/pack.sig"
+          printf '\n' >> "$work/pack.sig"
+          n=0
+          for name in WTS_STAMP_PRIVATE_KEY WTS_STAMP_PRIVATE_KEY_NEXT; do
+            [ -n "${!name}" ] || continue
+            n=$((n + 1))
+            printf '%s\n' "${!name}" > "$work/key.pem"
+            openssl dgst -sha256 -sign "$work/key.pem" -out "$work/sig" "$work/body"
+            openssl pkey -in "$work/key.pem" -pubout -out "$work/pub.pem"
+            rm -f "$work/key.pem"
+            openssl dgst -sha256 -verify "$work/pub.pem" -signature "$work/sig" "$work/body" > /dev/null  # 올리기 전에 서명을 스스로 검증한다
+            openssl base64 -A -in "$work/sig" >> "$work/pack.sig"
+            printf '\n' >> "$work/pack.sig"
+          done
+          mkdir -p assets
+          cp "$work/pack.sig" assets/pack.sig
+          echo "도장 ${stamp}, 서명 ${n}개"
+
+      - name: 바뀌었으면 커밋
+        run: |
+          set -euo pipefail
+          if git ls-files --error-unmatch assets/pack.sig > /dev/null 2>&1 && git diff --quiet -- assets/pack.sig; then
+            echo "도장이 그대로다(오늘 이미 갱신했다)."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/pack.sig
+          git commit -m "확인 도장 $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
+          git push origin HEAD:main
