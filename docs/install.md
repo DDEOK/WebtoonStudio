@@ -4,9 +4,6 @@
 보통은 쓰고 있는 AI(Claude Code, Codex 같은 것)에 README의 요청문을 붙여 넣어 설치를 맡기면 되고, 그때 AI가 따르는 안내는 [AGENTS.md](../AGENTS.md)입니다.
 이 문서는 AI 없이 직접 설치하거나 자세한 규칙을 알고 싶을 때 봅니다.
 
-> [!NOTE]
-> 아직 Release가 올라오지 않은 공개 준비 중인 시험판입니다. 첫 공개 버전이 올라오면 [Releases](https://github.com/DDEOK/WebtoonStudio/releases)에서 받을 수 있습니다.
-
 ## 직접 설치하기
 
 AI 없이 직접 설치하려면 아래를 따릅니다.
