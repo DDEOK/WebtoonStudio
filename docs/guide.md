@@ -101,8 +101,9 @@ Esc나 P로 나옵니다.
 - 작품 폴더: 등록한 작품의 목록입니다. 「작품 폴더 추가」로 이미 있는 작품 폴더를 넣고, 빈 폴더를 고르면 그 자리에 새 작품이 만들어집니다. 폴더를 옮겨서 「찾을 수 없음」으로 보이면 그 줄의 폴더 아이콘으로 새 위치를 고릅니다. 줄 오른쪽의 휴지통은 목록에서만 빼며 파일은 그대로 남습니다.
 - 문서 폴더: 작품마다 있는 글 문서(대본, 콘티, 생성 기록)의 위치입니다. 작품에 따로 지정하거나 「기본 위치」의 「글 문서」(기본 문서 폴더)를 정하면 그 아래에 슬러그 이름 폴더가 생깁니다. 아무것도 없으면 작품 폴더 안 `.docs`입니다.
 - 새 작품 기본 위치: 새 작품을 만들 때 처음 제안하는 위치입니다.
-- 포트: 화면 서버의 포트 번호입니다. 1024~65535 사이에서 적으면 쓸 수 있는지 바로 알려 줍니다. 주사위 모양 버튼은 쓸 수 있는 번호를 무작위로 골라 정합니다. 바꾼 번호는 다음에 서버를 띄울 때부터 씁니다.
-- 설정 폴더: 맨 아래 줄에 위치가 보이고 열기 아이콘으로 엽니다. 맥은 `~/.config/webtoon-studio`, 윈도우는 `%APPDATA%\webtoon-studio`입니다.
+- 이 기기: 맨 아래 묶음으로, 이 컴퓨터에만 해당하는 값을 모았습니다.
+  - 화면 포트: 화면 서버의 포트 번호입니다. 1024~65535 사이에서 적으면 쓸 수 있는지 바로 알려 줍니다. 안내 글은 없고 정상인지 오류인지와 오류 이유만 보입니다. 주사위 모양 버튼은 쓸 수 있는 번호를 무작위로 골라 정합니다. 바꾼 번호는 다음에 서버를 띄울 때부터 씁니다.
+  - 설정 폴더: 위치가 보이고 열기 아이콘으로 엽니다. 맥은 `~/.config/webtoon-studio`, 윈도우는 `%APPDATA%\webtoon-studio`입니다.
 
 ## 9. 단축키 요약
 
@@ -140,14 +141,14 @@ AI 세션에게 일을 맡기는 입구는 둘입니다.
 어느 입구든 아래 한 바퀴가 돕니다.
 
 ```mermaid
-flowchart TD
-    A["입구 1: 사용자가 말로 시킨다"] --> B["AI 세션이 작품 폴더의 규칙 파일(CLAUDE.md, AGENTS.md)과 사용법 문서를 읽는다"]
-    A2["입구 2: 사용자가 화면에서 「요청 달기」로 요청을 남기고<br/>AI 세션에 「요청 처리해 줘」라고 말한다"] --> B
-    B --> C["명령(wts ...)으로 원고를 고친다<br/>요청이 있으면 답을 달아 처리됨으로 바꾼다"]
-    C --> D["열려 있는 화면이 그 편집을 재생해 보여 준다"]
-    D --> E{"사용자가 확인한다"}
-    E -->|마음에 든다| F["끝<br/>요청은 「확인 완료」를 눌러 닫는다"]
-    E -->|마음에 안 든다| G["되돌리거나 다시 시킨다<br/>말로, 또는 화면의 「요청 달기」로"]
+flowchart LR
+    A["입구 1<br/>사용자가 말로 시킨다"] --> B["AI 세션이 규칙 파일(CLAUDE.md, AGENTS.md)과<br/>사용법 문서를 읽는다"]
+    A2["입구 2<br/>화면의 「요청 달기」로 요청을 남기고<br/>「요청 처리해 줘」라고 말한다"] --> B
+    B --> C["명령(wts ...)으로 원고를 고친다<br/>요청이 있으면 답을 달아<br/>처리됨으로 바꾼다"]
+    C --> D["열려 있는 화면이<br/>그 편집을 재생해 보여 준다"]
+    D --> E{"사용자가<br/>확인한다"}
+    E -->|마음에 든다| F["끝<br/>요청은 「확인 완료」를<br/>눌러 닫는다"]
+    E -->|마음에 안 든다| G["되돌리거나 다시 시킨다<br/>말로, 또는 화면의<br/>「요청 달기」로"]
     G --> B
 ```
 
@@ -180,10 +181,18 @@ AI는 시킨 말을 해석해 시도하는 것이라 한 번에 원하는 모습
 
 AI 세션은 작품 폴더에서 엽니다.
 그 폴더의 `CLAUDE.md`(Claude Code)와 `AGENTS.md`(Codex)는 같은 내용의 규칙 파일이고, 세션이 시작할 때 저절로 읽습니다.
-규칙 파일에는 도구를 부르는 이름, 사용법 문서를 꺼내는 길, 기본 규칙(원고는 명령으로만 고친다 등)과 도구 버전이 적힙니다.
+규칙 파일에는 도구를 부르는 이름, 사용법 문서를 꺼내는 길, 기본 규칙(원고는 명령으로만 고친다 등), 화면에서 남긴 요청을 처리하는 짧은 순서와 도구 버전이 적힙니다.
+그래서 「요청 처리해 줘」라고만 말해도 세션이 규칙 파일의 순서대로 요청을 읽고 고친 뒤 답을 답니다.
 
 - 새로 만든 작품에는 규칙 파일이 저절로 생깁니다.
 - 이미 있는 작품이나 도구를 새 버전으로 바꾼 뒤에는 도움말 창의 「이 작품에 AI 세션 규칙 파일 쓰기」를 누르거나 `export rules --work <작품>` 명령을 씁니다. 파일이 있으면 표시 주석 사이의 규칙 구역만 바꾸고 직접 적은 글은 그대로 둡니다.
+
+### 편집이 막혔을 때
+
+도구는 하루에 한 번 온라인 확인을 하고, 오래 확인하지 못하면 원고를 고치는 일만 막습니다(자세한 규칙은 [설치와 설정의 「온라인 확인」](install.md#온라인-확인)).
+화면 도움말 창(머리말 오른쪽 물음표)의 「알림 받기」 줄 옆 「지금 확인」 버튼을 누르면 원고를 건드리지 않고 온라인 확인을 지금 한 번 합니다.
+AI에게는 「온라인 확인을 다시 해 줘」라고 하면 됩니다.
+다만 네트워크가 막힌 AI 샌드박스 안에서는 AI가 확인하지 못하므로, 그때는 AI가 알려 주는 대로 직접 「지금 확인」을 한 번 누릅니다.
 
 ### 사용법 문서
 
@@ -281,12 +290,22 @@ AI 세션에게는 칸 아래의 쓰임처럼 장면을 말로 설명해도 되�
 16가지 모양을 같은 대사와 같은 크기로 그렸습니다.
 화면에서는 넣기 막대의 「말풍선」 창에서 고르고, 명령으로는 `add balloon --preset <값>`입니다.
 
-| | | | |
-|---|---|---|---|
-| <img src="images/balloons/oval.jpg" width="200" alt="타원"><br>**타원** `oval`<br>보통 대사 | <img src="images/balloons/rect.jpg" width="200" alt="사각"><br>**사각** `rect`<br>보통 대사, 또박또박 하는 말, 글이 많은 대사 | <img src="images/balloons/thought.jpg" width="200" alt="생각"><br>**생각** `thought`<br>속마음, 생각 | <img src="images/balloons/radial.jpg" width="200" alt="방사선"><br>**방사선** `radial`<br>가는 선이 둘러싼 원형 풍선. 속마음, 깨달음, 힘주어 강조하는 말 |
-| <img src="images/balloons/narration.jpg" width="200" alt="내레이션"><br>**내레이션** `narration`<br>상자째 넣는 내레이션, 장소와 시간 안내, 독백 | <img src="images/balloons/ornate.jpg" width="200" alt="장식 내레이션"><br>**장식 내레이션** `ornate`<br>안쪽 테두리와 모서리 장식이 있는 내레이션 상자. 회상, 옛이야기, 판타지 해설 | <img src="images/balloons/subtitle.jpg" width="200" alt="반투명 자막"><br>**반투명 자막** `subtitle`<br>그림 위에 까는 어두운 반투명 띠 상자. 장소와 시간 자막, 화면 밖 해설 | <img src="images/balloons/shout.jpg" width="200" alt="외침"><br>**외침** `shout`<br>외침, 놀람, 화난 목소리 |
-| <img src="images/balloons/burst.jpg" width="200" alt="폭발"><br>**폭발** `burst`<br>비명, 충격, 폭발하듯 터지는 고함 | <img src="images/balloons/jagged.jpg" width="200" alt="찢긴 외침"><br>**찢긴 외침** `jagged`<br>찢긴 종이 같은 불규칙한 꺾인 윤곽. 다급한 외침, 분노, 갑작스러운 고함 | <img src="images/balloons/double.jpg" width="200" alt="겹선"><br>**겹선** `double`<br>힘주어 하는 말, 선언, 강조 | <img src="images/balloons/whisper.jpg" width="200" alt="속삭임"><br>**속삭임** `whisper`<br>속삭임, 귓속말, 혼잣말처럼 작은 목소리 |
-| <img src="images/balloons/wobble.jpg" width="200" alt="떨림"><br>**떨림** `wobble`<br>떨리는 목소리, 겁먹음, 아픔, 힘이 빠진 말 | <img src="images/balloons/icicle.jpg" width="200" alt="고드름"><br>**고드름** `icicle`<br>차갑게 식은 말투, 냉랭한 대꾸, 싸늘한 분노 | <img src="images/balloons/electric.jpg" width="200" alt="전자음"><br>**전자음** `electric`<br>전화, 무전, 방송, 스피커를 거친 목소리 | <img src="images/balloons/angular.jpg" width="200" alt="각진"><br>**각진** `angular`<br>로봇, 인공지능, 시스템 안내처럼 딱딱한 기계 말투 |
+- <img src="images/balloons/oval.jpg" width="200" alt="타원"><br>**타원** `oval`<br>보통 대사
+- <img src="images/balloons/rect.jpg" width="200" alt="사각"><br>**사각** `rect`<br>보통 대사, 또박또박 하는 말, 글이 많은 대사
+- <img src="images/balloons/thought.jpg" width="200" alt="생각"><br>**생각** `thought`<br>속마음, 생각
+- <img src="images/balloons/radial.jpg" width="200" alt="방사선"><br>**방사선** `radial`<br>가는 선이 둘러싼 원형 풍선. 속마음, 깨달음, 힘주어 강조하는 말
+- <img src="images/balloons/narration.jpg" width="200" alt="내레이션"><br>**내레이션** `narration`<br>상자째 넣는 내레이션, 장소와 시간 안내, 독백
+- <img src="images/balloons/ornate.jpg" width="200" alt="장식 내레이션"><br>**장식 내레이션** `ornate`<br>안쪽 테두리와 모서리 장식이 있는 내레이션 상자. 회상, 옛이야기, 판타지 해설
+- <img src="images/balloons/subtitle.jpg" width="200" alt="반투명 자막"><br>**반투명 자막** `subtitle`<br>그림 위에 까는 어두운 반투명 띠 상자. 장소와 시간 자막, 화면 밖 해설
+- <img src="images/balloons/shout.jpg" width="200" alt="외침"><br>**외침** `shout`<br>외침, 놀람, 화난 목소리
+- <img src="images/balloons/burst.jpg" width="200" alt="폭발"><br>**폭발** `burst`<br>비명, 충격, 폭발하듯 터지는 고함
+- <img src="images/balloons/jagged.jpg" width="200" alt="찢긴 외침"><br>**찢긴 외침** `jagged`<br>찢긴 종이 같은 불규칙한 꺾인 윤곽. 다급한 외침, 분노, 갑작스러운 고함
+- <img src="images/balloons/double.jpg" width="200" alt="겹선"><br>**겹선** `double`<br>힘주어 하는 말, 선언, 강조
+- <img src="images/balloons/whisper.jpg" width="200" alt="속삭임"><br>**속삭임** `whisper`<br>속삭임, 귓속말, 혼잣말처럼 작은 목소리
+- <img src="images/balloons/wobble.jpg" width="200" alt="떨림"><br>**떨림** `wobble`<br>떨리는 목소리, 겁먹음, 아픔, 힘이 빠진 말
+- <img src="images/balloons/icicle.jpg" width="200" alt="고드름"><br>**고드름** `icicle`<br>차갑게 식은 말투, 냉랭한 대꾸, 싸늘한 분노
+- <img src="images/balloons/electric.jpg" width="200" alt="전자음"><br>**전자음** `electric`<br>전화, 무전, 방송, 스피커를 거친 목소리
+- <img src="images/balloons/angular.jpg" width="200" alt="각진"><br>**각진** `angular`<br>로봇, 인공지능, 시스템 안내처럼 딱딱한 기계 말투
 
 AI에게 시키는 말 예시: 「c003에 찢긴 외침 말풍선으로 "거기 서!"를 넣고 꼬리는 인물 입 쪽으로 해 줘」
 
@@ -300,10 +319,11 @@ AI에게 시키는 말 예시: 「c003에 찢긴 외침 말풍선으로 "거기 
 반투명은 0에서 1 사이 값, 그러데이션은 시작 색, 끝 색, 방향(0은 왼쪽에서 오른쪽, 90은 위에서 아래), 그림자는 가로 어긋남, 세로 어긋남, 흐림, 색, 불투명도입니다.
 윤곽 합치기는 모양이 겹친 말풍선 둘 이상을 한 윤곽으로 잇고, `unmerge balloon`으로 풉니다.
 
-| | | |
-|---|---|---|
-| <img src="images/fill-effects/base.jpg" width="240" alt="효과 없음"><br>**효과 없음** `oval`<br>기본 채움 | <img src="images/fill-effects/opacity.jpg" width="240" alt="반투명"><br>**반투명** `--fill-opacity 0.6`<br>뒤 그림이 비친다 | <img src="images/fill-effects/gradient.jpg" width="240" alt="그러데이션"><br>**그러데이션** `--fill-gradient '#ffffff,#ffb3d1,90'`<br>위에서 아래로 두 색 |
-| <img src="images/fill-effects/shadow.jpg" width="240" alt="그림자"><br>**그림자** `--shadow 8,10,6,'#000000',0.55`<br>말풍선이 떠 보인다 | <img src="images/fill-effects/merge.jpg" width="240" alt="윤곽 합치기"><br>**윤곽 합치기** `merge balloon b001 b002`<br>겹친 두 말풍선을 한 윤곽으로 |  |
+- <img src="images/fill-effects/base.jpg" width="240" alt="효과 없음"><br>**효과 없음** `oval`<br>기본 채움
+- <img src="images/fill-effects/opacity.jpg" width="240" alt="반투명"><br>**반투명** `--fill-opacity 0.6`<br>뒤 그림이 비친다
+- <img src="images/fill-effects/gradient.jpg" width="240" alt="그러데이션"><br>**그러데이션** `--fill-gradient '#ffffff,#ffb3d1,90'`<br>위에서 아래로 두 색
+- <img src="images/fill-effects/shadow.jpg" width="240" alt="그림자"><br>**그림자** `--shadow 8,10,6,'#000000',0.55`<br>말풍선이 떠 보인다
+- <img src="images/fill-effects/merge.jpg" width="240" alt="윤곽 합치기"><br>**윤곽 합치기** `merge balloon b001 b002`<br>겹친 두 말풍선을 한 윤곽으로
 
 AI에게 시키는 말 예시: 「두 말풍선을 연분홍 그러데이션에 그림자를 넣고 하나로 이어 줘」
 
@@ -317,13 +337,23 @@ AI에게 시키는 말 예시: 「두 말풍선을 연분홍 그러데이션에 
 17가지 스타일을 같은 글자로 그렸습니다.
 명령으로는 `add text --preset <값>`이고, 말풍선 안 대사는 `add balloon --text-preset <값>`입니다.
 
-| | | | |
-|---|---|---|---|
-| <img src="images/text-styles/dialogue.jpg" width="200" alt="대사"><br>**대사** `dialogue`<br>보통 말소리 | <img src="images/text-styles/emphasis.jpg" width="200" alt="힘준 대사"><br>**힘준 대사** `emphasis`<br>힘주어 하는 말, 단호한 말, 강조 | <img src="images/text-styles/shout.jpg" width="200" alt="외침"><br>**외침** `shout`<br>외침, 놀람, 화난 목소리 | <img src="images/text-styles/whisper.jpg" width="200" alt="속삭임"><br>**속삭임** `whisper`<br>속삭임, 귓속말, 기어드는 목소리 |
-| <img src="images/text-styles/thought.jpg" width="200" alt="속마음"><br>**속마음** `thought`<br>속으로 하는 말, 혼잣말 | <img src="images/text-styles/italic.jpg" width="200" alt="기울인 대사"><br>**기울인 대사** `italic`<br>전화나 방송 너머 목소리, 외국어, 회상 속 말처럼 결이 다른 말 | <img src="images/text-styles/narration.jpg" width="200" alt="내레이션"><br>**내레이션** `narration`<br>상황 설명, 해설 글 | <img src="images/text-styles/caption.jpg" width="200" alt="자막"><br>**자막** `caption`<br>그림 위에 바로 얹는 장소, 시간, 해설 |
-| <img src="images/text-styles/system.jpg" width="200" alt="시스템 창"><br>**시스템 창** `system`<br>게임 상태 창, 알림, 메시지 화면의 글 | <img src="images/text-styles/title-gradient.jpg" width="200" alt="그러데이션 제목"><br>**그러데이션 제목** `title-gradient`<br>장 제목, 회차 제목, 강조 문구 | <img src="images/text-styles/sfx.jpg" width="200" alt="효과음"><br>**효과음** `sfx`<br>말풍선 밖 소리 글자 | <img src="images/text-styles/sfx-impact.jpg" width="200" alt="충격 효과음"><br>**충격 효과음** `sfx-impact`<br>쾅, 콰앙처럼 크게 터지는 소리 |
-| <img src="images/text-styles/sfx-speed.jpg" width="200" alt="빠른 효과음"><br>**빠른 효과음** `sfx-speed`<br>휙, 슉처럼 빠르게 스치는 소리 | <img src="images/text-styles/sfx-soft.jpg" width="200" alt="작은 효과음"><br>**작은 효과음** `sfx-soft`<br>톡, 사락, 두근처럼 가볍고 작은 소리와 의태어 | <img src="images/text-styles/sfx-white.jpg" width="200" alt="흰 효과음"><br>**흰 효과음** `sfx-white`<br>밤이나 어두운 그림 위의 소리 | <img src="images/text-styles/sfx-glow.jpg" width="200" alt="빛나는 효과음"><br>**빛나는 효과음** `sfx-glow`<br>번쩍, 반짝, 마법이나 빛이 터지는 소리 |
-| <img src="images/text-styles/sfx-shake.jpg" width="200" alt="떨리는 효과음"><br>**떨리는 효과음** `sfx-shake`<br>덜덜, 부들부들, 두근두근처럼 떨리거나 흔들리는 소리 |  |  |  |
+- <img src="images/text-styles/dialogue.jpg" width="200" alt="대사"><br>**대사** `dialogue`<br>보통 말소리
+- <img src="images/text-styles/emphasis.jpg" width="200" alt="힘준 대사"><br>**힘준 대사** `emphasis`<br>힘주어 하는 말, 단호한 말, 강조
+- <img src="images/text-styles/shout.jpg" width="200" alt="외침"><br>**외침** `shout`<br>외침, 놀람, 화난 목소리
+- <img src="images/text-styles/whisper.jpg" width="200" alt="속삭임"><br>**속삭임** `whisper`<br>속삭임, 귓속말, 기어드는 목소리
+- <img src="images/text-styles/thought.jpg" width="200" alt="속마음"><br>**속마음** `thought`<br>속으로 하는 말, 혼잣말
+- <img src="images/text-styles/italic.jpg" width="200" alt="기울인 대사"><br>**기울인 대사** `italic`<br>전화나 방송 너머 목소리, 외국어, 회상 속 말처럼 결이 다른 말
+- <img src="images/text-styles/narration.jpg" width="200" alt="내레이션"><br>**내레이션** `narration`<br>상황 설명, 해설 글
+- <img src="images/text-styles/caption.jpg" width="200" alt="자막"><br>**자막** `caption`<br>그림 위에 바로 얹는 장소, 시간, 해설
+- <img src="images/text-styles/system.jpg" width="200" alt="시스템 창"><br>**시스템 창** `system`<br>게임 상태 창, 알림, 메시지 화면의 글
+- <img src="images/text-styles/title-gradient.jpg" width="200" alt="그러데이션 제목"><br>**그러데이션 제목** `title-gradient`<br>장 제목, 회차 제목, 강조 문구
+- <img src="images/text-styles/sfx.jpg" width="200" alt="효과음"><br>**효과음** `sfx`<br>말풍선 밖 소리 글자
+- <img src="images/text-styles/sfx-impact.jpg" width="200" alt="충격 효과음"><br>**충격 효과음** `sfx-impact`<br>쾅, 콰앙처럼 크게 터지는 소리
+- <img src="images/text-styles/sfx-speed.jpg" width="200" alt="빠른 효과음"><br>**빠른 효과음** `sfx-speed`<br>휙, 슉처럼 빠르게 스치는 소리
+- <img src="images/text-styles/sfx-soft.jpg" width="200" alt="작은 효과음"><br>**작은 효과음** `sfx-soft`<br>톡, 사락, 두근처럼 가볍고 작은 소리와 의태어
+- <img src="images/text-styles/sfx-white.jpg" width="200" alt="흰 효과음"><br>**흰 효과음** `sfx-white`<br>밤이나 어두운 그림 위의 소리
+- <img src="images/text-styles/sfx-glow.jpg" width="200" alt="빛나는 효과음"><br>**빛나는 효과음** `sfx-glow`<br>번쩍, 반짝, 마법이나 빛이 터지는 소리
+- <img src="images/text-styles/sfx-shake.jpg" width="200" alt="떨리는 효과음"><br>**떨리는 효과음** `sfx-shake`<br>덜덜, 부들부들, 두근두근처럼 떨리거나 흔들리는 소리
 
 AI에게 시키는 말 예시: 「컷 오른쪽 아래에 충격 효과음으로 "쾅!"을 기울여 넣어 줘」
 
@@ -336,10 +366,11 @@ AI에게 시키는 말 예시: 「컷 오른쪽 아래에 충격 효과음으로
 글자 효과는 대사와 효과음 모두에 걸리고 외곽선, 회전, 기울임과 함께 씁니다.
 읽어야 하는 대사보다는 큰 효과음과 제목에 쓰는 편이 잘 읽힙니다.
 
-| | | |
-|---|---|---|
-| <img src="images/text-effects/base.jpg" width="220" alt="기본"><br>**기본** `sfx`<br>효과음 스타일 그대로 | <img src="images/text-effects/gradient.jpg" width="220" alt="그러데이션"><br>**그러데이션** `--fill-gradient '#ffe14d,#ff5a1f'`<br>글자 안을 두 색으로 | <img src="images/text-effects/glow.jpg" width="220" alt="빛 번짐"><br>**빛 번짐** `--glow '#fff3a0,16'`<br>글자 둘레가 빛난다 |
-| <img src="images/text-effects/shadow.jpg" width="220" alt="그림자"><br>**그림자** `--shadow 6,8,3,'#000000',0.7`<br>글자 아래 그림자 | <img src="images/text-effects/shake.jpg" width="220" alt="흔들림"><br>**흔들림** `--effect shake,8`<br>글자마다 조금씩 어긋난다 |  |
+- <img src="images/text-effects/base.jpg" width="220" alt="기본"><br>**기본** `sfx`<br>효과음 스타일 그대로
+- <img src="images/text-effects/gradient.jpg" width="220" alt="그러데이션"><br>**그러데이션** `--fill-gradient '#ffe14d,#ff5a1f'`<br>글자 안을 두 색으로
+- <img src="images/text-effects/glow.jpg" width="220" alt="빛 번짐"><br>**빛 번짐** `--glow '#fff3a0,16'`<br>글자 둘레가 빛난다
+- <img src="images/text-effects/shadow.jpg" width="220" alt="그림자"><br>**그림자** `--shadow 6,8,3,'#000000',0.7`<br>글자 아래 그림자
+- <img src="images/text-effects/shake.jpg" width="220" alt="흔들림"><br>**흔들림** `--effect shake,8`<br>글자마다 조금씩 어긋난다
 
 AI에게 시키는 말 예시: 「"덜덜"이 떨리게 흔들림을 세게 넣고, 제목은 노란 빛이 나게 해 줘」
 
@@ -354,12 +385,17 @@ AI에게 시키는 말 예시: 「"덜덜"이 떨리게 흔들림을 세게 넣�
 흐림은 1~40이고 말풍선과 글자는 흐려지지 않습니다.
 집중선은 그림 파일 없이 도구가 그리고, 선 수, 굵기, 색, 중심, 가운데 빈 영역을 옵션으로 바꿉니다.
 
-| | | |
-|---|---|---|
-| <img src="images/image-effects/base.jpg" width="240" alt="원본"><br>**원본** <br>효과 없음 | <img src="images/image-effects/fade-top.jpg" width="240" alt="위 페이드"><br>**위 페이드** `--fade-top 260`<br>위에서 바탕색으로 풀린다 | <img src="images/image-effects/fade-bottom.jpg" width="240" alt="아래 페이드"><br>**아래 페이드** `--fade-bottom 260`<br>아래로 풀린다 |
-| <img src="images/image-effects/fade-left.jpg" width="240" alt="왼쪽 페이드"><br>**왼쪽 페이드** `--fade-left 260`<br>왼쪽으로 풀린다 | <img src="images/image-effects/fade-right.jpg" width="240" alt="오른쪽 페이드"><br>**오른쪽 페이드** `--fade-right 260`<br>오른쪽으로 풀린다 | <img src="images/image-effects/blur-3.jpg" width="240" alt="흐림 3"><br>**흐림 3** `--blur 3`<br>살짝 초점이 풀린다 |
-| <img src="images/image-effects/blur-8.jpg" width="240" alt="흐림 8"><br>**흐림 8** `--blur 8`<br>회상, 꿈 | <img src="images/image-effects/blur-16.jpg" width="240" alt="흐림 16"><br>**흐림 16** `--blur 16`<br>형체만 남는다 | <img src="images/image-effects/lines-radial.jpg" width="240" alt="방사 집중선"><br>**방사 집중선** `--lines radial`<br>가운데로 모이는 선 |
-| <img src="images/image-effects/lines-vertical.jpg" width="240" alt="세로 집중선"><br>**세로 집중선** `--lines vertical`<br>위아래 끝에서 들어오는 선 | <img src="images/image-effects/lines-horizontal.jpg" width="240" alt="가로 집중선"><br>**가로 집중선** `--lines horizontal`<br>좌우 끝에서 들어오는 속도선 |  |
+- <img src="images/image-effects/base.jpg" width="240" alt="원본"><br>**원본** <br>효과 없음
+- <img src="images/image-effects/fade-top.jpg" width="240" alt="위 페이드"><br>**위 페이드** `--fade-top 260`<br>위에서 바탕색으로 풀린다
+- <img src="images/image-effects/fade-bottom.jpg" width="240" alt="아래 페이드"><br>**아래 페이드** `--fade-bottom 260`<br>아래로 풀린다
+- <img src="images/image-effects/fade-left.jpg" width="240" alt="왼쪽 페이드"><br>**왼쪽 페이드** `--fade-left 260`<br>왼쪽으로 풀린다
+- <img src="images/image-effects/fade-right.jpg" width="240" alt="오른쪽 페이드"><br>**오른쪽 페이드** `--fade-right 260`<br>오른쪽으로 풀린다
+- <img src="images/image-effects/blur-3.jpg" width="240" alt="흐림 3"><br>**흐림 3** `--blur 3`<br>살짝 초점이 풀린다
+- <img src="images/image-effects/blur-8.jpg" width="240" alt="흐림 8"><br>**흐림 8** `--blur 8`<br>회상, 꿈
+- <img src="images/image-effects/blur-16.jpg" width="240" alt="흐림 16"><br>**흐림 16** `--blur 16`<br>형체만 남는다
+- <img src="images/image-effects/lines-radial.jpg" width="240" alt="방사 집중선"><br>**방사 집중선** `--lines radial`<br>가운데로 모이는 선
+- <img src="images/image-effects/lines-vertical.jpg" width="240" alt="세로 집중선"><br>**세로 집중선** `--lines vertical`<br>위아래 끝에서 들어오는 선
+- <img src="images/image-effects/lines-horizontal.jpg" width="240" alt="가로 집중선"><br>**가로 집중선** `--lines horizontal`<br>좌우 끝에서 들어오는 속도선
 
 AI에게 시키는 말 예시: 「회상 컷은 색을 바래게 하고 살짝 흐리게, 위아래는 풀리게 해 줘」
 
@@ -375,13 +411,24 @@ AI에게 시키는 말 예시: 「회상 컷은 색을 바래게 하고 살짝 �
 아래 그림은 소재 자체가 보이게 같은 바탕에 그대로 얹었고, 실제 컷에서는 칸에 적은 섞기 방식을 권합니다.
 구분 띠는 폭이 800이라 가운데 부분만 잘라 보였고, 스크린톤은 400 크기로 줄여 얹었습니다.
 
-| | | | |
-|---|---|---|---|
-| <img src="images/builtin/sparkle-star.jpg" width="160" alt="네 갈래 반짝이"><br>**네 갈래 반짝이** `sparkle-star`<br>반짝이, 권하는 섞기: `--blend screen` | <img src="images/builtin/sparkle-cluster.jpg" width="160" alt="반짝이 무리"><br>**반짝이 무리** `sparkle-cluster`<br>반짝이, 권하는 섞기: `--blend screen` | <img src="images/builtin/sparkle-glint.jpg" width="160" alt="빛 반사 십자"><br>**빛 반사 십자** `sparkle-glint`<br>반짝이, 권하는 섞기: `--blend screen` | <img src="images/builtin/glow-soft.jpg" width="160" alt="부드러운 빛 번짐"><br>**부드러운 빛 번짐** `glow-soft`<br>빛 번짐, 권하는 섞기: `--blend screen` |
-| <img src="images/builtin/glow-flare.jpg" width="160" alt="렌즈 플레어"><br>**렌즈 플레어** `glow-flare`<br>빛 번짐, 권하는 섞기: `--blend screen` | <img src="images/builtin/glow-halo.jpg" width="160" alt="방사 후광"><br>**방사 후광** `glow-halo`<br>빛 번짐, 권하는 섞기: `--blend screen` | <img src="images/builtin/petal-cherry.jpg" width="160" alt="벚꽃 꽃잎 하나"><br>**벚꽃 꽃잎 하나** `petal-cherry`<br>꽃잎, 권하는 섞기: 그대로 | <img src="images/builtin/petals-falling.jpg" width="160" alt="흩날리는 꽃잎"><br>**흩날리는 꽃잎** `petals-falling`<br>꽃잎, 권하는 섞기: 그대로 |
-| <img src="images/builtin/mark-sweat.jpg" width="160" alt="땀방울"><br>**땀방울** `mark-sweat`<br>만화 기호, 권하는 섞기: 그대로 | <img src="images/builtin/mark-anger.jpg" width="160" alt="화남 표시"><br>**화남 표시** `mark-anger`<br>만화 기호, 권하는 섞기: 그대로 | <img src="images/builtin/mark-surprise.jpg" width="160" alt="놀람 표시"><br>**놀람 표시** `mark-surprise`<br>만화 기호, 권하는 섞기: 그대로 | <img src="images/builtin/mark-sigh.jpg" width="160" alt="한숨 연기"><br>**한숨 연기** `mark-sigh`<br>만화 기호, 권하는 섞기: 그대로 |
-| <img src="images/builtin/divider-flower.jpg" width="160" alt="꽃문양 구분 띠"><br>**꽃문양 구분 띠** `divider-flower`<br>구분 띠, 권하는 섞기: 원고 위(`--page`) | <img src="images/builtin/divider-dots.jpg" width="160" alt="점선 구분 띠"><br>**점선 구분 띠** `divider-dots`<br>구분 띠, 권하는 섞기: 원고 위(`--page`) | <img src="images/builtin/divider-line.jpg" width="160" alt="겹선 구분 띠"><br>**겹선 구분 띠** `divider-line`<br>구분 띠, 권하는 섞기: 원고 위(`--page`) | <img src="images/builtin/tone-dots.jpg" width="160" alt="망점 스크린톤"><br>**망점 스크린톤** `tone-dots`<br>스크린톤, 권하는 섞기: `--blend multiply --opacity 0.5` |
-| <img src="images/builtin/tone-gradient.jpg" width="160" alt="망점 그러데이션"><br>**망점 그러데이션** `tone-gradient`<br>스크린톤, 권하는 섞기: `--blend multiply --opacity 0.5` | <img src="images/builtin/tone-lines.jpg" width="160" alt="사선 스크린톤"><br>**사선 스크린톤** `tone-lines`<br>스크린톤, 권하는 섞기: `--blend multiply --opacity 0.5` |  |  |
+- <img src="images/builtin/sparkle-star.jpg" width="160" alt="네 갈래 반짝이"><br>**네 갈래 반짝이** `sparkle-star`<br>반짝이, 권하는 섞기: `--blend screen`
+- <img src="images/builtin/sparkle-cluster.jpg" width="160" alt="반짝이 무리"><br>**반짝이 무리** `sparkle-cluster`<br>반짝이, 권하는 섞기: `--blend screen`
+- <img src="images/builtin/sparkle-glint.jpg" width="160" alt="빛 반사 십자"><br>**빛 반사 십자** `sparkle-glint`<br>반짝이, 권하는 섞기: `--blend screen`
+- <img src="images/builtin/glow-soft.jpg" width="160" alt="부드러운 빛 번짐"><br>**부드러운 빛 번짐** `glow-soft`<br>빛 번짐, 권하는 섞기: `--blend screen`
+- <img src="images/builtin/glow-flare.jpg" width="160" alt="렌즈 플레어"><br>**렌즈 플레어** `glow-flare`<br>빛 번짐, 권하는 섞기: `--blend screen`
+- <img src="images/builtin/glow-halo.jpg" width="160" alt="방사 후광"><br>**방사 후광** `glow-halo`<br>빛 번짐, 권하는 섞기: `--blend screen`
+- <img src="images/builtin/petal-cherry.jpg" width="160" alt="벚꽃 꽃잎 하나"><br>**벚꽃 꽃잎 하나** `petal-cherry`<br>꽃잎, 권하는 섞기: 그대로
+- <img src="images/builtin/petals-falling.jpg" width="160" alt="흩날리는 꽃잎"><br>**흩날리는 꽃잎** `petals-falling`<br>꽃잎, 권하는 섞기: 그대로
+- <img src="images/builtin/mark-sweat.jpg" width="160" alt="땀방울"><br>**땀방울** `mark-sweat`<br>만화 기호, 권하는 섞기: 그대로
+- <img src="images/builtin/mark-anger.jpg" width="160" alt="화남 표시"><br>**화남 표시** `mark-anger`<br>만화 기호, 권하는 섞기: 그대로
+- <img src="images/builtin/mark-surprise.jpg" width="160" alt="놀람 표시"><br>**놀람 표시** `mark-surprise`<br>만화 기호, 권하는 섞기: 그대로
+- <img src="images/builtin/mark-sigh.jpg" width="160" alt="한숨 연기"><br>**한숨 연기** `mark-sigh`<br>만화 기호, 권하는 섞기: 그대로
+- <img src="images/builtin/divider-flower.jpg" width="160" alt="꽃문양 구분 띠"><br>**꽃문양 구분 띠** `divider-flower`<br>구분 띠, 권하는 섞기: 원고 위(`--page`)
+- <img src="images/builtin/divider-dots.jpg" width="160" alt="점선 구분 띠"><br>**점선 구분 띠** `divider-dots`<br>구분 띠, 권하는 섞기: 원고 위(`--page`)
+- <img src="images/builtin/divider-line.jpg" width="160" alt="겹선 구분 띠"><br>**겹선 구분 띠** `divider-line`<br>구분 띠, 권하는 섞기: 원고 위(`--page`)
+- <img src="images/builtin/tone-dots.jpg" width="160" alt="망점 스크린톤"><br>**망점 스크린톤** `tone-dots`<br>스크린톤, 권하는 섞기: `--blend multiply --opacity 0.5`
+- <img src="images/builtin/tone-gradient.jpg" width="160" alt="망점 그러데이션"><br>**망점 그러데이션** `tone-gradient`<br>스크린톤, 권하는 섞기: `--blend multiply --opacity 0.5`
+- <img src="images/builtin/tone-lines.jpg" width="160" alt="사선 스크린톤"><br>**사선 스크린톤** `tone-lines`<br>스크린톤, 권하는 섞기: `--blend multiply --opacity 0.5`
 
 AI에게 시키는 말 예시: 「별 옆에 반짝이 무리를 밝게 얹고, 놀란 고양이 머리 옆에 놀람 표시를 붙여 줘」
 
